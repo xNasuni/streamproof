@@ -67,7 +67,7 @@ public class StreamproofFramebuffer {
             GL.bindTexture(this.depthTexture);
             GL.setDefaultDepthTextureParameters();
 
-            GL.uploadTexture2D(GL11C.GL_TEXTURE_2D, 0, GL30C.GL_DEPTH_COMPONENT32, width, height, 0, GL30C.GL_DEPTH_COMPONENT, GL30C.GL_UNSIGNED_INT, null);
+            GL.uploadTexture2D(GL11C.GL_TEXTURE_2D, 0, GL30C.GL_DEPTH_COMPONENT32F, width, height, 0, GL30C.GL_DEPTH_COMPONENT, GL11C.GL_FLOAT, null);
         }
 
         GL.bindFrameBuffer(GL30C.GL_FRAMEBUFFER, this.fbo);
