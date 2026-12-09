@@ -17,6 +17,10 @@ public class GameRendererResizeMixin {
                 impl.worldFb.fit();
             }
 
+            if (impl.worldTopFb != null) {
+                impl.worldTopFb.fit();
+            }
+
             if (impl.guiFb != null) {
                 impl.guiFb.fit();
             }

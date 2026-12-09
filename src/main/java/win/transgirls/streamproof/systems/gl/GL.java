@@ -59,6 +59,10 @@ public class GL {
         GL11C.glBlendFunc(sfactor, dfactor);
     }
 
+    public static void blendFuncSeparate(int srcRgb, int dstRgb, int srcAlpha, int dstAlpha) {
+        GlStateManager._blendFuncSeparate(srcRgb, dstRgb, srcAlpha, dstAlpha);
+    }
+
     public static void enableBlend() {
         GlStateManager._enableBlend(0);
     }
