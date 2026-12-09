@@ -20,6 +20,10 @@ public class FramebufferRuntimeMixin {
                 impl.worldFb.clear();
             }
 
+            if (impl.worldTopFb != null && impl.worldTopFb.dirty) {
+                impl.worldTopFb.clear();
+            }
+
             if (impl.guiFb != null && impl.guiFb.dirty) {
                 impl.guiFb.clear();
             }
