@@ -2,15 +2,20 @@ package win.transgirls.streamproof.systems.gl;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import java.nio.FloatBuffer;
+import java.nio.charset.StandardCharsets;
 import org.apache.commons.io.IOUtils;
 import org.lwjgl.BufferUtils;
 import win.transgirls.streamproof.Streamproof;
 import win.transgirls.streamproof.visuals.Color;
-
-import java.nio.FloatBuffer;
-import java.nio.charset.StandardCharsets;
-
-import static org.lwjgl.opengl.GL32C.*;
+import static org.lwjgl.opengl.GL32C.GL_ARRAY_BUFFER;
+import static org.lwjgl.opengl.GL32C.GL_FALSE;
+import static org.lwjgl.opengl.GL32C.GL_FLOAT;
+import static org.lwjgl.opengl.GL32C.GL_FRAGMENT_SHADER;
+import static org.lwjgl.opengl.GL32C.GL_STATIC_DRAW;
+import static org.lwjgl.opengl.GL32C.GL_TRIANGLES;
+import static org.lwjgl.opengl.GL32C.GL_TRUE;
+import static org.lwjgl.opengl.GL32C.GL_VERTEX_SHADER;
 import static win.transgirls.streamproof.Streamproof.LOGGER;
 
 public class Shader {

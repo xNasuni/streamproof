@@ -1,5 +1,6 @@
 package win.transgirls.streamproof.visuals.panels;
 
+import foundry.imgui.api.ImGuiMC;
 import imgui.ImDrawList;
 import imgui.ImGui;
 import imgui.ImGuiIO;
@@ -8,6 +9,9 @@ import imgui.flag.ImGuiCol;
 import imgui.flag.ImGuiCond;
 import imgui.flag.ImGuiStyleVar;
 import imgui.flag.ImGuiWindowFlags;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.SharedConstants;
 import win.transgirls.streamproof.Streamproof;
 import win.transgirls.streamproof.api.types.ComponentCategory;
@@ -15,11 +19,6 @@ import win.transgirls.streamproof.tools.StreamproofComponent;
 import win.transgirls.streamproof.visuals.Color;
 import win.transgirls.streamproof.visuals.Style;
 import win.transgirls.streamproof.visuals.candy.EffectOrder;
-
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-
 import static win.transgirls.streamproof.Streamproof.LOGGER;
 import static win.transgirls.streamproof.visuals.Color.rgba;
 
@@ -67,15 +66,13 @@ public class Dashboard extends PanelInterface {
 
         ImGui.dummy(-8f, 0f);
         ImGui.sameLine();
-        ImGui.image(Style.iconTexture, 32, 32);
+        ImGuiMC.image(ImGuiMC.getTexture(Streamproof.mc.getTextureManager().getTexture(Style.ICON)), Style.scale(32f), Style.scale(32f));
 
-        ImGui.pushFont(Style.getFont(32));
         ImGui.sameLine();
 
         ImGui.beginGroup();
         ImGui.textColored(Color.PINK.toInt(), "Streamproof");
-        ImGui.popFont();
-        ImGui.pushFont(Style.getFont(16));
+        Style.pushFont(16);
         ImGui.setCursorPosY(ImGui.getCursorPosY() - 4f);
         ImGui.textColored(Color.GRAY.toInt(), String.format("%s <3", SharedConstants.getCurrentVersion().id()));
         ImGui.popFont();
@@ -84,7 +81,7 @@ public class Dashboard extends PanelInterface {
         ImGui.setCursorPosY(ImGui.getCursorPosY() - 4f);
         graySeparator();
 
-        ImGui.pushFont(Style.getFont(18));
+        Style.pushFont(18);
 
         for (Tab tab : this.tabs) {
             boolean selected = tab.visible();

@@ -2,6 +2,7 @@ package win.transgirls.streamproof.mixin.impl;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import java.util.List;
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.feature.FeatureRendererMap;
@@ -12,8 +13,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import win.transgirls.streamproof.Streamproof;
 import win.transgirls.streamproof.api.StreamproofAPI;
 import win.transgirls.streamproof.api.types.RenderTarget;
-
-import java.util.List;
 
 @Mixin(FeatureRenderDispatcher.PreparedGroup.class)
 public abstract class PreparedGroupMixin {

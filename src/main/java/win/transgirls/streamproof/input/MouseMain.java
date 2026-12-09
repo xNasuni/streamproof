@@ -1,13 +1,11 @@
 package win.transgirls.streamproof.input;
 
-import org.lwjgl.glfw.GLFW;
-import win.transgirls.streamproof.Streamproof;
-
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.input.InputQuirks;
-
+import org.lwjgl.glfw.GLFW;
+import win.transgirls.streamproof.Streamproof;
 import static win.transgirls.streamproof.Streamproof.mc;
 
 public class MouseMain {

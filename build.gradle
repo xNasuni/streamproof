@@ -20,6 +20,17 @@ repositories {
         name = 'modrinth'
         url = 'https://api.modrinth.com/maven'
     }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'RyanHCode'
+                url = 'https://maven.ryanhcode.dev/releases'
+            }
+        }
+        filter {
+            includeGroup 'foundry.imguimc'
+        }
+    }
     maven {
         name = 'bawnorton'
         url = "https://maven.bawnorton.com/releases"
@@ -37,14 +48,7 @@ dependencies {
     implementation "net.java.dev.jna:jna:5.14.0"
     implementation "net.java.dev.jna:jna-platform:5.14.0"
 
-    implementation "io.github.spair:imgui-java-binding:${project.imguiVersion}"
-    include "io.github.spair:imgui-java-binding:${project.imguiVersion}"
-
-    implementation "io.github.spair:imgui-java-lwjgl3:${project.imguiVersion}"
-    include "io.github.spair:imgui-java-lwjgl3:${project.imguiVersion}"
-
-    implementation "io.github.spair:imgui-java-natives-windows:${project.imguiVersion}"
-    include "io.github.spair:imgui-java-natives-windows:${project.imguiVersion}"
+    implementation "foundry.imguimc:imguimc-fabric-${project.minecraft_version}:${project.imguimc_version}"
 
     compileOnly files('libs/inventoryhud.fabric.26.2-3.4.34.jar')
     compileOnly files('libs/xaerominimap-fabric-26.2-26.6.0.jar')

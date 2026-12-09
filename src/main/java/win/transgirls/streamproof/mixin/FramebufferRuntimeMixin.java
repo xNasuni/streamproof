@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import win.transgirls.streamproof.Streamproof;
 import win.transgirls.streamproof.api.StreamproofAPI;
+import win.transgirls.streamproof.systems.gl.StreamproofFramebuffer;
 import win.transgirls.streamproof.tools.StreamproofImpl;
 
 @Mixin(Minecraft.class)
@@ -16,16 +17,12 @@ public class FramebufferRuntimeMixin {
         Streamproof.renderStates.clear();
         Streamproof.renderCommands.clear();
         if (StreamproofAPI.getImpl() instanceof StreamproofImpl impl) {
-            if (impl.worldFb != null && impl.worldFb.dirty) {
-                impl.worldFb.clear();
-            }
-
-            if (impl.worldTopFb != null && impl.worldTopFb.dirty) {
-                impl.worldTopFb.clear();
-            }
-
-            if (impl.guiFb != null && impl.guiFb.dirty) {
-                impl.guiFb.clear();
+            if (impl.framebuffers != null) {
+                for (StreamproofFramebuffer fb : impl.framebuffers) {
+                    if (fb.dirty) {
+                        fb.clear();
+                    }
+                }
             }
         }
     }

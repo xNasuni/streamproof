@@ -21,16 +21,14 @@ import static win.transgirls.streamproof.Streamproof.minhook;
 
 public class SwapBufferHook {
     private static final int signatureLength = 16;
-
-    public volatile boolean running = true;
-    public boolean hooked = false;
-
-    private Pointer target;
     private final AtomicInteger hookCount = new AtomicInteger();
-    private byte[] signature;
     private final ScheduledExecutorService guardian;
     @SuppressWarnings("FieldCanBeLocal")
     private final MinHook.GlSwapBuffers hookCallback;
+    public volatile boolean running = true;
+    public boolean hooked = false;
+    private Pointer target;
+    private byte[] signature;
 
     public SwapBufferHook() {
         this.hookCallback = (hDc) -> {

@@ -6,6 +6,7 @@ import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.vertex.PoseStack;
 import fi.dy.masa.litematica.render.schematic.OverlayRenderType;
 import fi.dy.masa.litematica.render.schematic.WorldRendererSchematic;
+import java.util.function.Consumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayerGroup;
@@ -15,8 +16,6 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import win.transgirls.streamproof.api.StreamproofAPI;
-
-import java.util.function.Consumer;
 
 @Mixin(WorldRendererSchematic.class)
 public class LitematicaWorldOverlay {

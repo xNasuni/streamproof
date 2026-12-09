@@ -3,11 +3,10 @@ package win.transgirls.streamproof.visuals.panels;
 import imgui.ImGui;
 import imgui.ImGuiIO;
 import imgui.type.ImBoolean;
-import win.transgirls.streamproof.visuals.candy.EffectInterface;
-import win.transgirls.streamproof.visuals.candy.EffectOrder;
-
 import java.util.ArrayList;
 import java.util.List;
+import win.transgirls.streamproof.visuals.candy.EffectInterface;
+import win.transgirls.streamproof.visuals.candy.EffectOrder;
 
 public class PanelInterface {
     protected static List<PanelInterface> panels = new ArrayList<>();

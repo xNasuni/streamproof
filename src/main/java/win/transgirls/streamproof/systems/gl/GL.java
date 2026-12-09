@@ -2,11 +2,15 @@ package win.transgirls.streamproof.systems.gl;
 
 import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import org.lwjgl.opengl.*;
-
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
-
+import org.lwjgl.opengl.GL11C;
+import org.lwjgl.opengl.GL12C;
+import org.lwjgl.opengl.GL13C;
+import org.lwjgl.opengl.GL15C;
+import org.lwjgl.opengl.GL20C;
+import org.lwjgl.opengl.GL30C;
+import org.lwjgl.opengl.GL33C;
 import static win.transgirls.streamproof.Streamproof.LOGGER;
 
 public class GL {

@@ -1,18 +1,6 @@
 package win.transgirls.streamproof.tools;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import org.lwjgl.opengl.GL11C;
-import org.lwjgl.opengl.GL30C;
-import org.lwjgl.system.MemoryUtil;
-import win.transgirls.streamproof.Streamproof;
-import win.transgirls.streamproof.api.types.ComponentCategory;
-import win.transgirls.streamproof.api.types.Impl;
-import win.transgirls.streamproof.api.types.RenderTarget;
-import win.transgirls.streamproof.imgui.ImGuiImplementation;
-import win.transgirls.streamproof.systems.gl.GL;
-import win.transgirls.streamproof.systems.gl.Shader;
-import win.transgirls.streamproof.systems.gl.StreamproofFramebuffer;
-
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,7 +8,16 @@ import java.util.function.Consumer;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.debug.GameModeSwitcherScreen;
 import net.minecraft.client.renderer.feature.submit.SubmitNode;
-
+import org.lwjgl.opengl.GL11C;
+import org.lwjgl.opengl.GL30C;
+import org.lwjgl.system.MemoryUtil;
+import win.transgirls.streamproof.Streamproof;
+import win.transgirls.streamproof.api.types.ComponentCategory;
+import win.transgirls.streamproof.api.types.Impl;
+import win.transgirls.streamproof.api.types.RenderTarget;
+import win.transgirls.streamproof.systems.gl.GL;
+import win.transgirls.streamproof.systems.gl.Shader;
+import win.transgirls.streamproof.systems.gl.StreamproofFramebuffer;
 import static win.transgirls.streamproof.Streamproof.LOGGER;
 import static win.transgirls.streamproof.Streamproof.mc;
 
@@ -28,6 +25,8 @@ public class StreamproofImpl implements Impl {
     public StreamproofFramebuffer worldFb;
     public StreamproofFramebuffer worldTopFb;
     public StreamproofFramebuffer guiFb;
+    public StreamproofFramebuffer imguiFb;
+    public StreamproofFramebuffer[] framebuffers;
     public boolean writing;
     public RenderTarget writingTarget = RenderTarget.Gui;
     public Shader overlay;
@@ -38,10 +37,39 @@ public class StreamproofImpl implements Impl {
         this.writing = false;
     }
 
+    public static void captureImage(Consumer<NativeImage> callback) {
+        int width = mc.getWindow().getWidth();
+        int height = mc.getWindow().getHeight();
+        int previousRead = GL.getInteger(GL30C.GL_READ_FRAMEBUFFER_BINDING);
+        int previousAlignment = GL.getInteger(GL11C.GL_PACK_ALIGNMENT);
+        ByteBuffer pixels = MemoryUtil.memAlloc(width * height * 4);
+
+        try {
+            GL.bindFrameBuffer(GL30C.GL_READ_FRAMEBUFFER, 0);
+            GL.pixelStorei(GL11C.GL_PACK_ALIGNMENT, 1);
+            GL.readPixels(0, 0, width, height, GL11C.GL_RGBA, GL11C.GL_UNSIGNED_BYTE, pixels);
+
+            NativeImage image = new NativeImage(width, height, false);
+            for (int y = 0; y < height; y++) {
+                for (int x = 0; x < width; x++) {
+                    image.setPixelABGR(x, height - y - 1, pixels.getInt((x + y * width) * 4) | 0xFF000000);
+                }
+            }
+
+            callback.accept(image);
+        } finally {
+            GL.pixelStorei(GL11C.GL_PACK_ALIGNMENT, previousAlignment);
+            GL.bindFrameBuffer(GL30C.GL_READ_FRAMEBUFFER, previousRead);
+            MemoryUtil.memFree(pixels);
+        }
+    }
+
     public void init() {
         this.worldFb = new StreamproofFramebuffer(true);
         this.worldTopFb = new StreamproofFramebuffer(false);
         this.guiFb = new StreamproofFramebuffer(false);
+        this.imguiFb = new StreamproofFramebuffer(false);
+        this.framebuffers = new StreamproofFramebuffer[]{this.worldFb, this.worldTopFb, this.guiFb, this.imguiFb};
 
         mc.execute(() -> {
             overlay = new Shader("overlay");
@@ -196,44 +224,13 @@ public class StreamproofImpl implements Impl {
                         }
                     });
                 }
+
+                GL.saveRenderFlags();
+                this.compositeBlended(this.imguiFb);
+                GL.restoreRenderFlags();
             }
         } catch (Throwable e) {
             LOGGER.error("Streamproof failed to bind overlay", e);
-        }
-
-        try {
-            if (Streamproof.settings.isStreamproof("STREAMPROOF_IMGUI_WINDOW") && ImGuiImplementation.initialized) {
-                ImGuiImplementation.draw();
-            }
-        } catch (Throwable e) {
-            LOGGER.error("Streamproof failed to render imgui", e);
-        }
-    }
-
-    public static void captureImage(Consumer<NativeImage> callback) {
-        int width = mc.getWindow().getWidth();
-        int height = mc.getWindow().getHeight();
-        int previousRead = GL.getInteger(GL30C.GL_READ_FRAMEBUFFER_BINDING);
-        int previousAlignment = GL.getInteger(GL11C.GL_PACK_ALIGNMENT);
-        ByteBuffer pixels = MemoryUtil.memAlloc(width * height * 4);
-
-        try {
-            GL.bindFrameBuffer(GL30C.GL_READ_FRAMEBUFFER, 0);
-            GL.pixelStorei(GL11C.GL_PACK_ALIGNMENT, 1);
-            GL.readPixels(0, 0, width, height, GL11C.GL_RGBA, GL11C.GL_UNSIGNED_BYTE, pixels);
-
-            NativeImage image = new NativeImage(width, height, false);
-            for (int y = 0; y < height; y++) {
-                for (int x = 0; x < width; x++) {
-                    image.setPixelABGR(x, height - y - 1, pixels.getInt((x + y * width) * 4) | 0xFF000000);
-                }
-            }
-
-            callback.accept(image);
-        } finally {
-            GL.pixelStorei(GL11C.GL_PACK_ALIGNMENT, previousAlignment);
-            GL.bindFrameBuffer(GL30C.GL_READ_FRAMEBUFFER, previousRead);
-            MemoryUtil.memFree(pixels);
         }
     }
 }
