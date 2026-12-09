@@ -44,43 +44,35 @@ public abstract class GuiRendererMixin {
     private final Set<GuiRenderer.Draw> streamproof$drawsToCapture = new HashSet<>();
     @Unique
     private final Set<GuiRenderer.Preparation> streamproof$preparationsToCapture = new HashSet<>();
-
-    @Unique
-    private boolean streamproof$currentBatchIsStreamproof = false;
-
-    @Shadow
-    @Final
-    private List<GuiRenderer.Preparation> preparations;
-
-    @Shadow
-    @Final
-    private List<GuiRenderer.Draw> draws;
-
     @Shadow
     @Nullable
     public BufferBuilder buffer;
+    @Shadow
+    @Nullable
+    public RenderPipeline pipeline;
+    @Shadow
+    @Nullable
+    public TextureSetup textureSetup;
+    @Shadow
+    @Nullable
+    public ScreenRect scissorArea;
+    @Unique
+    private boolean streamproof$currentBatchIsStreamproof = false;
+    @Shadow
+    @Final
+    private List<GuiRenderer.Preparation> preparations;
+    @Shadow
+    @Final
+    private List<GuiRenderer.Draw> draws;
+    @Shadow
+    @Final
+    private GuiRenderState state;
 
     @Shadow
     public abstract void endBuffer(BufferBuilder builder, RenderPipeline pipeline, TextureSetup textureSetup, @Nullable ScreenRect scissorArea);
 
     @Shadow
     public abstract BufferBuilder startBuffer(RenderPipeline pipeline);
-
-    @Shadow
-    @Nullable
-    public RenderPipeline pipeline;
-
-    @Shadow
-    @Nullable
-    public TextureSetup textureSetup;
-
-    @Shadow
-    @Nullable
-    public ScreenRect scissorArea;
-
-    @Shadow
-    @Final
-    private GuiRenderState state;
 
     @WrapMethod(method = "render(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V")
     private void wrapRender(GpuBufferSlice fogBuffer, Operation<Void> original) {

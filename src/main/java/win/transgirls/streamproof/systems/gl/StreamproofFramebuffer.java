@@ -7,18 +7,15 @@ import win.transgirls.streamproof.Streamproof;
 import static win.transgirls.streamproof.Streamproof.mc;
 
 public class StreamproofFramebuffer {
+    private final boolean withDepthTexture;
     public int fbo = -1;
     public int colorTexture = -1;
     public int depthTexture = -1;
     public int width = -1;
     public int height = -1;
-
     public int lastFbo = -1;
-
     public boolean bound;
     public boolean dirty;
-
-    private final boolean withDepthTexture;
 
     public StreamproofFramebuffer(boolean withDepthTexture) {
         this.withDepthTexture = withDepthTexture;

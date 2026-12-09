@@ -17,22 +17,18 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static win.transgirls.streamproof.Streamproof.mc;
-import static win.transgirls.streamproof.Streamproof.LOGGER;
-import static win.transgirls.streamproof.Streamproof.minhook;
+import static win.transgirls.streamproof.Streamproof.*;
 
 public class SwapBufferHook {
     private static final int signatureLength = 16;
-
-    public volatile boolean running = true;
-    public boolean hooked = false;
-
-    private Pointer target;
     private final AtomicInteger hookCount = new AtomicInteger();
-    private byte[] signature;
-    private ScheduledExecutorService guardian;
     @SuppressWarnings("FieldCanBeLocal")
     private final MinHook.GlSwapBuffers hookCallback;
+    public volatile boolean running = true;
+    public boolean hooked = false;
+    private Pointer target;
+    private byte[] signature;
+    private ScheduledExecutorService guardian;
 
     public SwapBufferHook() {
         this.hookCallback = (hDc) -> {

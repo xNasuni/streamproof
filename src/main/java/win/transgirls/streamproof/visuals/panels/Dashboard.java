@@ -1,6 +1,7 @@
 package win.transgirls.streamproof.visuals.panels;
 
 
+import foundry.imgui.api.ImGuiMC;
 import imgui.ImDrawList;
 import imgui.ImGui;
 import imgui.ImGuiIO;
@@ -68,15 +69,13 @@ public class Dashboard extends PanelInterface {
 
         ImGui.dummy(-8f, 0f);
         ImGui.sameLine();
-        ImGui.image(Style.iconTexture, 32, 32);
+        ImGuiMC.image(ImGuiMC.getTexture(Streamproof.mc.getTextureManager().getTexture(Style.ICON)), Style.scale(32f), Style.scale(32f));
 
-        ImGui.pushFont(Style.getFont(32));
         ImGui.sameLine();
 
         ImGui.beginGroup();
         ImGui.textColored(Color.PINK.toInt(), "Streamproof");
-        ImGui.popFont();
-        ImGui.pushFont(Style.getFont(16));
+        Style.pushFont(16);
         ImGui.setCursorPosY(ImGui.getCursorPosY() - 4f);
         ImGui.textColored(Color.GRAY.toInt(), String.format("%s <3", SharedConstants.getGameVersion().id()));
         ImGui.popFont();
@@ -85,7 +84,7 @@ public class Dashboard extends PanelInterface {
         ImGui.setCursorPosY(ImGui.getCursorPosY() - 4f);
         graySeperator();
 
-        ImGui.pushFont(Style.getFont(18));
+        Style.pushFont(18);
 
         for (Tab tab : this.tabs) {
             boolean selected = tab.visible();

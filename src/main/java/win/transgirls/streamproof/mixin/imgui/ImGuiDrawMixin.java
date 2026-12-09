@@ -1,24 +1,30 @@
 package win.transgirls.streamproof.mixin.imgui;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.util.Window;
-import net.minecraft.client.util.tracy.TracyFrameCapturer;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import foundry.imgui.impl.ImGuiHandler;
+import foundry.imgui.impl.renderer.ImGuiRenderer;
+import imgui.ImDrawData;
+import net.minecraft.client.gl.Framebuffer;
 import org.spongepowered.asm.mixin.Mixin;
-import win.transgirls.streamproof.Streamproof;
-import win.transgirls.streamproof.imgui.ImGuiImplementation;
+import org.spongepowered.asm.mixin.injection.At;
+import win.transgirls.streamproof.api.StreamproofAPI;
+import win.transgirls.streamproof.tools.StreamproofImpl;
 
-@Mixin(RenderSystem.class)
+@Mixin(ImGuiHandler.class)
 public class ImGuiDrawMixin {
-    @WrapMethod(method = "flipFrame")
-    private static void wrapFlip(Window window, TracyFrameCapturer capturer, Operation<Void> original) {
-        if (!Streamproof.swapBufferHook.hooked || !Streamproof.settings.isStreamproof("STREAMPROOF_IMGUI_WINDOW")) {
-            if (ImGuiImplementation.initialized) {
-                ImGuiImplementation.draw();
-            }
+    @WrapOperation(method = "endFrame", at = @At(value = "INVOKE", target = "Lfoundry/imgui/impl/renderer/ImGuiRenderer;renderDrawData(Limgui/ImDrawData;Lnet/minecraft/client/gl/Framebuffer;)V"))
+    private void wrapRenderDrawData(ImGuiRenderer renderer, ImDrawData drawData, Framebuffer target, Operation<Void> original) {
+        if (!(StreamproofAPI.getImpl() instanceof StreamproofImpl impl) || !impl.isReady() || !impl.isStreamproof("STREAMPROOF_IMGUI_WINDOW")) {
+            original.call(renderer, drawData, target);
+            return;
         }
 
-        original.call(window, capturer);
+        impl.imguiFb.bind();
+        try {
+            original.call(renderer, drawData, target);
+        } finally {
+            impl.imguiFb.unbind();
+        }
     }
 }

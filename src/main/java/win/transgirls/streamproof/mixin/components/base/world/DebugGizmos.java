@@ -25,6 +25,23 @@ public class DebugGizmos {
     @Unique
     private GizmoDrawerImpl streamproof$hitboxes = new GizmoDrawerImpl();
 
+    @Unique
+    private static void streamproof$draw(String id, RenderTarget target, GizmoDrawerImpl drawer, MatrixStack matrices, VertexConsumerProvider vertexConsumers, CameraRenderState cameraRenderState, Matrix4f posMatrix, Operation<Void> original) {
+        if (drawer.isEmpty() || !(StreamproofAPI.getImpl() instanceof StreamproofImpl impl) || !impl.isReady() || !impl.isStreamproof(id)) {
+            original.call(drawer, matrices, vertexConsumers, cameraRenderState, posMatrix);
+            return;
+        }
+
+        impl.forceDraw(vertexConsumers);
+        StreamproofAPI.start(target);
+        try {
+            original.call(drawer, matrices, vertexConsumers, cameraRenderState, posMatrix);
+        } finally {
+            impl.forceDraw(vertexConsumers);
+            StreamproofAPI.stop(target);
+        }
+    }
+
     @Inject(method = "collectGizmos", at = @At("HEAD"))
     private void resetHitboxDrawer(CallbackInfo ci) {
         this.streamproof$hitboxes = new GizmoDrawerImpl();
@@ -44,22 +61,5 @@ public class DebugGizmos {
     @WrapOperation(method = "method_75413", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/gizmo/GizmoDrawerImpl;draw(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;Lnet/minecraft/client/render/state/CameraRenderState;Lorg/joml/Matrix4f;)V"))
     private void drawAlwaysOnTopGizmos(GizmoDrawerImpl drawer, MatrixStack matrices, VertexConsumerProvider vertexConsumers, CameraRenderState cameraRenderState, Matrix4f posMatrix, Operation<Void> original) {
         streamproof$draw("DEBUG_OTHER", RenderTarget.WorldOnTop, drawer, matrices, vertexConsumers, cameraRenderState, posMatrix, original);
-    }
-
-    @Unique
-    private static void streamproof$draw(String id, RenderTarget target, GizmoDrawerImpl drawer, MatrixStack matrices, VertexConsumerProvider vertexConsumers, CameraRenderState cameraRenderState, Matrix4f posMatrix, Operation<Void> original) {
-        if (drawer.isEmpty() || !(StreamproofAPI.getImpl() instanceof StreamproofImpl impl) || !impl.isReady() || !impl.isStreamproof(id)) {
-            original.call(drawer, matrices, vertexConsumers, cameraRenderState, posMatrix);
-            return;
-        }
-
-        impl.forceDraw(vertexConsumers);
-        StreamproofAPI.start(target);
-        try {
-            original.call(drawer, matrices, vertexConsumers, cameraRenderState, posMatrix);
-        } finally {
-            impl.forceDraw(vertexConsumers);
-            StreamproofAPI.stop(target);
-        }
     }
 }

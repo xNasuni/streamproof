@@ -1,9 +1,7 @@
 package win.transgirls.streamproof.visuals;
 
 import imgui.ImGui;
-import org.lwjgl.glfw.GLFW;
-import org.spongepowered.asm.mixin.injection.struct.InjectorGroupInfo;
-import win.transgirls.streamproof.Streamproof;
+import org.joml.Math;
 import win.transgirls.streamproof.input.KeyboardMain;
 import win.transgirls.streamproof.input.MouseMain;
 import win.transgirls.streamproof.visuals.panels.Backdrop;
@@ -12,9 +10,6 @@ import win.transgirls.streamproof.visuals.panels.PanelInterface;
 import win.transgirls.streamproof.visuals.panels.PanelType;
 
 import java.util.ArrayList;
-import java.util.Map;
-
-import static win.transgirls.streamproof.Streamproof.LOGGER;
 
 public class Interface {
     public static final ArrayList<PanelInterface> panels = new ArrayList<>();
@@ -45,7 +40,19 @@ public class Interface {
         initialized = true;
     }
 
-    public static void render(long handle) {
+    public static void render() {
+        Color.tick += Math.PI_f / 512;
+
+        Style.refreshFonts();
+        Style.pushFont(18);
+        try {
+            draw();
+        } finally {
+            ImGui.popFont();
+        }
+    }
+
+    private static void draw() {
         if (!initialized) {
             return;
         }
