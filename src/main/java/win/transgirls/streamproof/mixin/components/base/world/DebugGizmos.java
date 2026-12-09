@@ -25,6 +25,23 @@ public class DebugGizmos {
     @Unique
     private DrawableGizmoPrimitives streamproof$hitboxes = new DrawableGizmoPrimitives();
 
+    @Unique
+    private static void streamproof$render(String id, RenderTarget target, DrawableGizmoPrimitives primitives, PoseStack poseStack, MultiBufferSource bufferSource, CameraRenderState camera, Matrix4fc modelViewMatrix, Operation<Void> original) {
+        if (primitives.isEmpty() || !(StreamproofAPI.getImpl() instanceof StreamproofImpl impl) || !impl.isReady() || !impl.isStreamproof(id)) {
+            original.call(primitives, poseStack, bufferSource, camera, modelViewMatrix);
+            return;
+        }
+
+        impl.forceDraw(bufferSource);
+        StreamproofAPI.start(target);
+        try {
+            original.call(primitives, poseStack, bufferSource, camera, modelViewMatrix);
+        } finally {
+            impl.forceDraw(bufferSource);
+            StreamproofAPI.stop(target);
+        }
+    }
+
     @Inject(method = "finalizeGizmoCollection", at = @At("HEAD"))
     private void resetHitboxPrimitives(CallbackInfo ci) {
         this.streamproof$hitboxes = new DrawableGizmoPrimitives();
@@ -44,22 +61,5 @@ public class DebugGizmos {
     @WrapOperation(method = "lambda$addLateDebugPass$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/gizmos/DrawableGizmoPrimitives;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lorg/joml/Matrix4fc;)V"))
     private void renderAlwaysOnTopGizmos(DrawableGizmoPrimitives primitives, PoseStack poseStack, MultiBufferSource bufferSource, CameraRenderState camera, Matrix4fc modelViewMatrix, Operation<Void> original) {
         streamproof$render("DEBUG_OTHER", RenderTarget.WorldOnTop, primitives, poseStack, bufferSource, camera, modelViewMatrix, original);
-    }
-
-    @Unique
-    private static void streamproof$render(String id, RenderTarget target, DrawableGizmoPrimitives primitives, PoseStack poseStack, MultiBufferSource bufferSource, CameraRenderState camera, Matrix4fc modelViewMatrix, Operation<Void> original) {
-        if (primitives.isEmpty() || !(StreamproofAPI.getImpl() instanceof StreamproofImpl impl) || !impl.isReady() || !impl.isStreamproof(id)) {
-            original.call(primitives, poseStack, bufferSource, camera, modelViewMatrix);
-            return;
-        }
-
-        impl.forceDraw(bufferSource);
-        StreamproofAPI.start(target);
-        try {
-            original.call(primitives, poseStack, bufferSource, camera, modelViewMatrix);
-        } finally {
-            impl.forceDraw(bufferSource);
-            StreamproofAPI.stop(target);
-        }
     }
 }

@@ -40,7 +40,7 @@ public class ModMenuImpl implements ModMenuApi {
         @Override
         public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
             super.extractRenderState(graphics, mouseX, mouseY, a);
-            
+
             if (!Interface.visible) {
                 this.onClose();
             }

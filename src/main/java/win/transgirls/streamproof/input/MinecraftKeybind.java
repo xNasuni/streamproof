@@ -1,7 +1,8 @@
 package win.transgirls.streamproof.input;
 
-import java.util.function.Consumer;
 import net.minecraft.client.KeyMapping;
+
+import java.util.function.Consumer;
 
 public class MinecraftKeybind {
     private final KeyMapping binding;

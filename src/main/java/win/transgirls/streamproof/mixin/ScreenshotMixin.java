@@ -4,13 +4,13 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.client.Screenshot;
 import org.spongepowered.asm.mixin.Mixin;
 import win.transgirls.streamproof.Streamproof;
 import win.transgirls.streamproof.api.StreamproofAPI;
 import win.transgirls.streamproof.tools.StreamproofImpl;
 
 import java.util.function.Consumer;
-import net.minecraft.client.Screenshot;
 
 @Mixin(Screenshot.class)
 public class ScreenshotMixin {

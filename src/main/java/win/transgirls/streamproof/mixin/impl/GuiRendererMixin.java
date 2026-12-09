@@ -60,28 +60,24 @@ public abstract class GuiRendererMixin {
     @Shadow
     @Nullable
     private BufferBuilder bufferBuilder;
+    @Shadow
+    @Nullable
+    private RenderPipeline previousPipeline;
+    @Shadow
+    @Nullable
+    private TextureSetup previousTextureSetup;
+    @Shadow
+    @Nullable
+    private ScreenRectangle previousScissorArea;
+    @Shadow
+    @Final
+    private GuiRenderState renderState;
 
     @Shadow
     protected abstract void recordMesh(BufferBuilder bufferBuilder, RenderPipeline pipeline, TextureSetup textureSetup, @Nullable ScreenRectangle scissorArea);
 
     @Shadow
     protected abstract BufferBuilder getBufferBuilder(RenderPipeline pipeline);
-
-    @Shadow
-    @Nullable
-    private RenderPipeline previousPipeline;
-
-    @Shadow
-    @Nullable
-    private TextureSetup previousTextureSetup;
-
-    @Shadow
-    @Nullable
-    private ScreenRectangle previousScissorArea;
-
-    @Shadow
-    @Final
-    private GuiRenderState renderState;
 
     @WrapMethod(method = "render(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V")
     private void wrapRender(GpuBufferSlice fogBuffer, Operation<Void> original) {

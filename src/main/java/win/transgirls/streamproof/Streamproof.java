@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import com.sun.jna.Native;
 import com.sun.jna.ptr.PointerByReference;
+import foundry.imgui.api.ImGuiMCEvents;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -19,7 +20,6 @@ import org.lwjgl.glfw.GLFW;
 import win.transgirls.streamproof.api.StreamproofAPI;
 import win.transgirls.streamproof.api.types.ComponentCategory;
 import win.transgirls.streamproof.api.types.Impl;
-import win.transgirls.streamproof.imgui.ImGuiImplementation;
 import win.transgirls.streamproof.input.KeyAction;
 import win.transgirls.streamproof.input.KeyboardMain;
 import win.transgirls.streamproof.input.MinecraftKeybind;
@@ -29,33 +29,28 @@ import win.transgirls.streamproof.tools.StreamproofSettings;
 import win.transgirls.streamproof.tools.SwapBufferHook;
 import win.transgirls.streamproof.types.MinHook;
 import win.transgirls.streamproof.visuals.Interface;
+import win.transgirls.streamproof.visuals.Style;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public class Streamproof implements ClientModInitializer {
     @SuppressWarnings("unused")
     // never change this or die (streamproof api reflection uses it)
     public static Impl _global_impl = new StreamproofImpl();
-
+    
     public static final String id = "streamproof";
     public static final Logger LOGGER = LogManager.getLogger("Streamproof");
-
     public static final SoundEvent successSound =
             SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("streamproof", "success"));
     public static final SoundEvent failureSound =
             SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("streamproof", "failure"));
-
     public static final boolean immediatelyFastLoaded = FabricLoader.getInstance().isModLoaded("immediatelyfast");
-
     public static final StreamproofSettings settings = new StreamproofSettings();
+
     public static SwapBufferHook swapBufferHook;
     public static PointerByReference wglSwapBuffersObs;
     public static MinHook minhook = null;
@@ -83,7 +78,6 @@ public class Streamproof implements ClientModInitializer {
     }
 
     public static void lateInit() {
-        ImGuiImplementation.create(window.handle());
         Interface.init();
 
         Streamproof.swapBufferHook = new SwapBufferHook();
@@ -106,7 +100,7 @@ public class Streamproof implements ClientModInitializer {
 
         StreamproofAPI.add("STREAMPROOF_ENABLED", "Enabled", ComponentCategory.Hidden, true);
         StreamproofAPI.add("STREAMPROOF_SCREENSHOTS", "Streamproof Screenshots", ComponentCategory.Hidden, true);
-        StreamproofAPI.add("STREAMPROOF_IMGUI_WINDOW", "ImGui Window", ComponentCategory.Hidden, true);
+        StreamproofAPI.add("STREAMPROOF_IMGUI_WINDOW", "Streamproof ImGui", ComponentCategory.Hidden, true);
 
         if (anyClassLoaded(List.of("dlovin.inventoryhud.gui.InventoryGui"))) {
             StreamproofAPI.add("INVENTORY_HUD_ARMOR", "Inventory Hud Armor", ComponentCategory.Gui, true);
@@ -148,6 +142,10 @@ public class Streamproof implements ClientModInitializer {
         if (arch.contains("aarch") || arch.contains("arm")) {
             throw new RuntimeException("Streamproof only supports x86 or x64 Windows");
         }
+
+        ImGuiMCEvents.INSTANCE.imGuiLoadPost(Style::setup);
+        ImGuiMCEvents.INSTANCE.onRegisterImGuiFonts((atlas, defaultFont, scale) -> Style.registerFonts(atlas, scale));
+        ImGuiMCEvents.INSTANCE.preRenderImGuiEvent(Interface::render);
 
         InputStream minhookFile = Streamproof.class.getResourceAsStream(arch64 ? "/libs/MinHook.x64.dll" : "/libs/MinHook.x86.dll");
         if (minhookFile == null) {

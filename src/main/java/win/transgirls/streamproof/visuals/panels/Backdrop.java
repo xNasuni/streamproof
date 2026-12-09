@@ -1,8 +1,8 @@
 package win.transgirls.streamproof.visuals.panels;
 
+import imgui.ImGui;
 import imgui.ImGuiIO;
 import win.transgirls.streamproof.visuals.Color;
-import win.transgirls.streamproof.visuals.Style;
 import win.transgirls.streamproof.visuals.candy.EffectOrder;
 
 public class Backdrop extends PanelInterface {
@@ -21,9 +21,7 @@ public class Backdrop extends PanelInterface {
     public void render(ImGuiIO io) {
         this.renderEffects(EffectOrder.BeforeOverlay);
 
-        Style.backdropShader.bind();
-        Style.backdropShader.set("uColor", new Color(0, 0, 0, 155));
-        Style.backdropShader.draw();
+        ImGui.getBackgroundDrawList().addRectFilled(0, 0, io.getDisplaySizeX(), io.getDisplaySizeY(), Color.rgba(0, 0, 0, 155));
 
         this.renderEffects(EffectOrder.BeforeGui);
         this.renderEffects(EffectOrder.InGui);
