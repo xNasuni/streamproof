@@ -36,7 +36,9 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 
@@ -64,6 +66,8 @@ public class Streamproof implements ClientModInitializer {
 
     public static Set<GuiElementRenderState> renderStates = new HashSet<>();
     public static Set<Object> renderCommands = new HashSet<>();
+    public static Set<Object> hitboxGizmos = Collections.newSetFromMap(new IdentityHashMap<>());
+    public static boolean emittingHitboxes;
     public static Shader overlayShader;
 
     private static boolean anyClassLoaded(List<String> classList) {
@@ -99,6 +103,7 @@ public class Streamproof implements ClientModInitializer {
         StreamproofAPI.add("SUBTITLES", "Subtitles", ComponentCategory.Gui, false);
 
         StreamproofAPI.add("DEBUG_HITBOXES", "Hitboxes", ComponentCategory.World, true);
+        StreamproofAPI.add("DEBUG_OTHER", "Other Debug", ComponentCategory.World, true);
         StreamproofAPI.add("MAPS", "Maps", ComponentCategory.World, false);
 
         StreamproofAPI.add("STREAMPROOF_ENABLED", "Enabled", ComponentCategory.Hidden, true);

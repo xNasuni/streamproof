@@ -1,6 +1,5 @@
 package win.transgirls.streamproof.tools;
 
-import com.mojang.blaze3d.opengl.GlStateManager;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.GameModeSwitcherScreen;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -27,6 +26,7 @@ import static win.transgirls.streamproof.Streamproof.mc;
 
 public class StreamproofImpl implements Impl {
     public StreamproofFramebuffer worldFb;
+    public StreamproofFramebuffer worldTopFb;
     public StreamproofFramebuffer guiFb;
     public boolean writing;
     public Shader overlay;
@@ -39,6 +39,7 @@ public class StreamproofImpl implements Impl {
 
     public void init() {
         this.worldFb = new StreamproofFramebuffer(true);
+        this.worldTopFb = new StreamproofFramebuffer(false);
         this.guiFb = new StreamproofFramebuffer(false);
 
         mc.execute(() -> {
@@ -88,6 +89,11 @@ public class StreamproofImpl implements Impl {
     }
 
     @Override
+    public void begin(String label, RenderTarget target) {
+        this.begin(label);
+    }
+
+    @Override
     public void end(String label) {
         if (this.isStreamproof(label)) {
             this.writing = false;
@@ -100,6 +106,10 @@ public class StreamproofImpl implements Impl {
             this.worldFb.bind();
         }
 
+        if (target == RenderTarget.WorldOnTop) {
+            this.worldTopFb.bind();
+        }
+
         if (target == RenderTarget.Gui) {
             this.guiFb.bind();
         }
@@ -109,6 +119,10 @@ public class StreamproofImpl implements Impl {
     public void _stopFbo(RenderTarget target) {
         if (target == RenderTarget.World) {
             this.worldFb.unbind();
+        }
+
+        if (target == RenderTarget.WorldOnTop) {
+            this.worldTopFb.unbind();
         }
 
         if (target == RenderTarget.Gui) {
@@ -123,6 +137,25 @@ public class StreamproofImpl implements Impl {
 
         if (consumer instanceof VertexConsumerProvider.Immediate immediate) {
             immediate.draw();
+        }
+    }
+
+    private void compositeBlended(StreamproofFramebuffer fb) {
+        if (fb.colorTexture != -1) {
+            GL.enableBlend();
+            GL.blendFuncSeparate(
+                    GL11C.GL_ONE, GL11C.GL_ONE_MINUS_SRC_ALPHA,
+                    GL11C.GL_ONE, GL11C.GL_ONE_MINUS_SRC_ALPHA
+            );
+
+            GL.disableDepth();
+            overlay.bind();
+            GL.bindSampler(0, 0);
+            overlay.setTexture("Sampler0", fb.colorTexture, 0);
+            overlay.draw();
+
+            GL.bindTexture(0, 0);
+            GL.useProgram(0);
         }
     }
 
@@ -145,22 +178,8 @@ public class StreamproofImpl implements Impl {
                         GL.useProgram(0);
                     }
 
-                    if (this.guiFb.colorTexture != -1) {
-                        GL.enableBlend();
-                        GlStateManager._blendFuncSeparate(
-                                GL11C.GL_ONE, GL11C.GL_ONE_MINUS_SRC_ALPHA,
-                                GL11C.GL_ONE, GL11C.GL_ONE_MINUS_SRC_ALPHA
-                        );
-
-                        GL.disableDepth();
-                        overlay.bind();
-                        GL.bindSampler(0, 0);
-                        overlay.setTexture("Sampler0", this.guiFb.colorTexture, 0);
-                        overlay.draw();
-
-                        GL.bindTexture(0, 0);
-                        GL.useProgram(0);
-                    }
+                    this.compositeBlended(this.worldTopFb);
+                    this.compositeBlended(this.guiFb);
 
                     GL.restoreRenderFlags();
                 }

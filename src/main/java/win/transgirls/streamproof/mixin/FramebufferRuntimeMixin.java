@@ -20,6 +20,10 @@ public class FramebufferRuntimeMixin {
                 impl.worldFb.clear();
             }
 
+            if (impl.worldTopFb != null && impl.worldTopFb.dirty) {
+                impl.worldTopFb.clear();
+            }
+
             if (impl.guiFb != null && impl.guiFb.dirty) {
                 impl.guiFb.clear();
             }
@@ -31,6 +35,10 @@ public class FramebufferRuntimeMixin {
         if (StreamproofAPI.getImpl() instanceof StreamproofImpl impl) {
             if (impl.worldFb != null) {
                 impl.worldFb.fit();
+            }
+
+            if (impl.worldTopFb != null) {
+                impl.worldTopFb.fit();
             }
 
             if (impl.guiFb != null) {

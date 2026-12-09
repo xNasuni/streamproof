@@ -18,6 +18,11 @@ public class FramebufferBindMixin {
                 streamproofFboBound = true;
             }
 
+            if (impl.worldTopFb != null && impl.worldTopFb.bound) {
+                impl.worldTopFb.lastFbo = framebuffer;
+                streamproofFboBound = true;
+            }
+
             if (impl.guiFb != null && impl.guiFb.bound) {
                 impl.guiFb.lastFbo = framebuffer;
                 streamproofFboBound = true;
