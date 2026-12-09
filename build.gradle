@@ -108,30 +108,20 @@ publishing {
     }
 }
 
-tasks.named('remapJar') {
-    doLast {
-        if (!project.hasProperty("deployToMinecraft")) {
-            return
-        }
+// helps my flowstate when developing :3
+def autopush = providers.environmentVariable("xNasuniStreamproofFlowStateAutopushScript")
+tasks.register('xNasuniStreamproofFlowStateAutopush', Exec) {
+    dependsOn tasks.named('remapJar')
+    onlyIf { autopush.isPresent() && !autopush.get().isBlank() }
 
-        def modsDir = project.property("minecraftModsDir")
-        def naming = "${project.archives_base_name}-${project.version}.jar"
-        def sourceFile = file("${buildDir}/libs/${naming}")
-        def destinationDir = file(modsDir)
+    workingDir = layout.projectDirectory.asFile
 
-        if (sourceFile.exists()) {
-            copy {
-                from sourceFile
-                into destinationDir
-            }
-
-            def execOps = project.services.get(ExecOperations)
-            execOps.exec {
-                commandLine 'powershell', '-Command', '[Console]::Beep(2500, 200)'
-                ignoreExitValue = true
-            }
-
-            println "deployed ${naming}"
-        }
+    doFirst {
+        def builtJar = tasks.named('remapJar').get().archiveFile.get().asFile
+        commandLine 'powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', autopush.get(), builtJar.absolutePath
     }
+}
+
+tasks.named('build') {
+    finalizedBy 'xNasuniStreamproofFlowStateAutopush'
 }
