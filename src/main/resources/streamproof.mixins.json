@@ -12,9 +12,9 @@
   },
   "client": [
     "FramebufferBindMixin",
-    "FramebufferDepthMixin",
     "FramebufferRuntimeMixin",
     "ScreenshotMixin",
+    "WorldDepthMixin",
     "components.base.ChatHudOverlay",
     "components.base.ChatInputOverlay",
     "components.base.F3Overlay",
