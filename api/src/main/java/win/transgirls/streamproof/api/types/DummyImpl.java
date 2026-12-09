@@ -37,6 +37,11 @@ public class DummyImpl implements Impl {
     }
 
     @Override
+    public void begin(String id, RenderTarget target) {
+
+    }
+
+    @Override
     public void end(String id) {
 
     }

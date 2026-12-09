@@ -15,6 +15,8 @@ public interface Impl {
 
     void begin(String id);
 
+    void begin(String id, RenderTarget target);
+
     void end(String id);
 
     void _startFbo(RenderTarget target);

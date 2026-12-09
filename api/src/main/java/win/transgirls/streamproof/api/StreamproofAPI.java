@@ -67,6 +67,14 @@ public final class StreamproofAPI {
         impl().begin(id);
     }
 
+    public static void begin(String id, RenderTarget target) {
+        if (!impl().isReady()) {
+            return;
+        }
+
+        impl().begin(id, target);
+    }
+
     public static void end(String id) {
         if (!impl().isReady()) {
             return;
@@ -85,6 +93,16 @@ public final class StreamproofAPI {
         }
     }
 
+    public static void beginImmediate(String id, RenderTarget target) {
+        if (!impl().isReady()) {
+            return;
+        }
+
+        if (isStreamproof(id)) {
+            start(target);
+        }
+    }
+
     public static void endImmediate(String id) {
         if (!impl().isReady()) {
             return;
@@ -92,6 +110,16 @@ public final class StreamproofAPI {
 
         if (isStreamproof(id)) {
             stop(getRenderTarget(id));
+        }
+    }
+
+    public static void endImmediate(String id, RenderTarget target) {
+        if (!impl().isReady()) {
+            return;
+        }
+
+        if (isStreamproof(id)) {
+            stop(target);
         }
     }
 

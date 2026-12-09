@@ -3,10 +3,14 @@ plugins {
 }
 
 group = "win.transgirls.streamproof.api"
-version = "0.1.1"
+version = "0.1.2"
 
 java {
     withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
 }
 
 tasks.jar {
